@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Secret Santa – Organisatrice</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#3a0714;color:#2a0a12}
+.c{max-width:480px;margin:40px auto;background:#fff7f8;border-radius:22px;padding:28px}
+h1{font:italic 700 30px Georgia,serif;color:#c8102e;margin:0 0 8px}
+input{width:100%;font-size:16px;padding:12px;border:1.5px solid #efd3d9;border-radius:12px;box-sizing:border-box}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#c8102e;color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin:12px 8px 0 0}
+button.g{background:transparent;color:#c8102e;border:1.5px solid #f6c1cc}
+#out{margin-top:16px}.err{color:#c8102e;font-weight:700}
+</style>
+</head>
+<body>
+<div class="c">
+ <h1>Espace organisatrice</h1>
+ <p>Entre le code organisatrice défini dans Netlify (variable <b>ADMIN_CODE</b>). Les réponses et le tirage restent secrets : seuls les prénoms s'affichent.</p>
+ <input id="k" type="password" autocomplete="off" placeholder="Code organisatrice">
+ <div>
+  <button id="see">Voir les inscrites</button>
+  <button class="g" id="rd">Annuler le tirage</button>
+  <button class="g" id="ra">Tout effacer</button>
+ </div>
+ <div id="out"></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let armed="";
+async function go(action){
+ try{
+  const r=await fetch("/api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:$("k").value,action})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error);
+  $("out").innerHTML=`<p><b>${d.names.length} / ${d.target}</b> inscrites : ${d.names.map(esc).join(", ")||"aucune"}</p><p>Tirage : <b>${d.drawn?"effectué":"pas encore"}</b></p>`;
+ }catch(e){$("out").innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+$("see").onclick=()=>go("");
+function confirmThen(btn,action,label){btn.onclick=()=>{if(armed!==action){armed=action;btn.textContent=label;return}armed="";go(action)}}
+confirmThen($("rd"),"reset-draw","Confirmer : annuler le tirage ?");
+confirmThen($("ra"),"reset-all","Confirmer : effacer TOUTES les réponses ?");
+}
+</script>
+</body>
+</html>

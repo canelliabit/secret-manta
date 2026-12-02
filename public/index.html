@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Santa – XOXO</title>
+<meta name="description" content="Notre Secret Santa : trois questions, deux secrets, un tirage au sort.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💋</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+/* Moderne : même palette (bordeaux, rose, or), typo sans-serif affirmée, verre dépoli, tuiles */
+:root{--bg:#2b0510;--bg2:#5c0d22;--card:rgba(255,248,249,.94);--ink:#22070e;--soft:#7a4250;--rose:#f6c1cc;--rose2:#fdecef;--red:#c8102e;--red2:#8e0a22;--gold:#d8a648;--gold2:#f3d58a;--line:rgba(122,66,80,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;background:var(--bg)}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:
+ radial-gradient(40% 35% at 15% 10%,rgba(200,16,46,.55),transparent 70%),
+ radial-gradient(35% 30% at 90% 20%,rgba(216,166,72,.35),transparent 70%),
+ radial-gradient(45% 40% at 70% 95%,rgba(246,193,204,.25),transparent 70%),var(--bg);filter:blur(10px)}
+.wrap{max-width:600px;margin:0 auto;padding:clamp(18px,5vw,48px) max(4vw,12px) 56px}
+.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.55);border-radius:32px;padding:clamp(22px,5vw,40px);box-shadow:0 40px 90px -20px rgba(0,0,0,.6)}
+.screen{display:none}.screen.on{display:block;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}}
+h1,h2{font-weight:800;letter-spacing:-.035em;line-height:1;text-wrap:balance;margin:0 0 12px;color:var(--ink)}
+h1{font-size:clamp(42px,11vw,60px);text-align:center}
+h1 em,h2 em{font-style:normal;color:var(--red)}
+h2{font-size:clamp(28px,7vw,38px)}
+h3{font-size:13px;font-weight:800;text-transform:none;color:var(--red);margin:30px 0 10px;display:flex;align-items:center;gap:10px}
+h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.lead{text-align:center;color:var(--soft);margin:0 auto 18px;max-width:42ch}
+.kicker{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--red2);background:var(--rose2);border-radius:999px;padding:5px 12px;margin-bottom:12px}
+.budget{display:flex;justify-content:center;margin:6px 0 22px}
+.budget span{background:var(--ink);color:var(--gold2);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;white-space:nowrap}
+label.lbl{display:block;font-weight:700;font-size:15px;margin:18px 0 8px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid transparent;border-radius:16px;padding:14px 16px;outline:none;box-shadow:0 0 0 1px var(--line);transition:box-shadow .2s,border-color .2s}
+input[type=text]:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(200,16,46,.12)}
+textarea{min-height:92px;resize:vertical}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.count{display:flex;justify-content:flex-end;font-size:12px;font-weight:700;color:var(--soft);margin-top:6px}
+.count.full{color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;border:0;font:700 16px "Plus Jakarta Sans",sans-serif;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 14px 30px -10px rgba(200,16,46,.7);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 18px 34px -10px rgba(200,16,46,.75)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.btn.small{min-height:44px;padding:0 18px;font-size:14px}
+.row{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:26px}
+.row.center{justify-content:center}
+#s1 .row .btn{width:100%}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 8px}
+.prog i{height:6px;border-radius:99px;background:var(--rose2);transition:background .3s}
+.prog i.on{background:linear-gradient(90deg,var(--red),var(--gold))}
+.step{font-size:13px;font-weight:600;color:var(--soft);margin-bottom:14px}
+.q{font-size:clamp(21px,5vw,25px);font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:4px 0 16px;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{position:relative;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;min-height:118px;padding:16px;border-radius:20px;border:0;background:#fff;box-shadow:0 0 0 1px var(--line);font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}
+.opt:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--rose),0 10px 24px -12px rgba(92,13,34,.35)}
+.opt .e{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--rose2);font-size:22px;flex:none}
+.opt b{display:block;font-size:15px;line-height:1.3}.opt small{display:block;color:var(--soft);font-size:13px;line-height:1.4;margin-top:2px}
+.opt[aria-checked=true]{background:linear-gradient(150deg,var(--red),var(--red2));color:#fff;box-shadow:0 14px 30px -12px rgba(200,16,46,.8)}
+.opt[aria-checked=true] small{color:var(--rose)}
+.opt[aria-checked=true] .e{background:rgba(255,255,255,.18)}
+.opt[aria-checked=true]::after{content:"✓";position:absolute;top:12px;right:14px;width:24px;height:24px;border-radius:50%;background:var(--gold2);color:var(--red2);display:grid;place-items:center;font-size:13px;font-weight:800}
+.note{font-size:14px;color:var(--soft);background:var(--rose2);border-radius:16px;padding:12px 16px;margin:14px 0 0}
+.err{color:var(--red);font-weight:700;font-size:14px;min-height:20px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.chips span{background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
+.chips span::before{content:"● ";color:var(--gold)}
+.big{font-weight:800;letter-spacing:-.05em;font-size:clamp(56px,14vw,80px);color:var(--red);text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.code{display:block;text-align:center;font-weight:800;font-size:22px;letter-spacing:.12em;color:var(--gold2);background:var(--ink);border-radius:16px;padding:12px;margin:10px auto 0;max-width:240px;white-space:nowrap}
+details{margin-top:18px;text-align:center}
+summary{cursor:pointer;color:var(--soft);font-size:14px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"→";margin-left:6px;color:var(--red)}
+.prof-name{font-size:clamp(52px,14vw,76px);text-align:center;margin:0;color:var(--red)}
+.block{border-radius:22px;padding:18px;margin:12px 0;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.block .q{font-size:16px;margin:0 0 12px}
+.mini{display:grid;gap:6px}
+.mini div{padding:9px 12px;border-radius:12px;font-size:14px;color:var(--soft);background:#faf3f4}
+.mini div.sel{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;font-weight:700}
+.mini div.sel::after{content:"  · son choix";color:var(--gold2);font-weight:600}
+.quote{margin:12px 0 0;padding:12px 16px;background:var(--rose2);border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:500}
+.quote.empty{color:var(--soft);font-style:italic;background:transparent;padding:4px 0 0;font-weight:400}
+.uni{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;counter-reset:u}
+.uni div{counter-increment:u;border-radius:22px;padding:18px;background:var(--ink);color:#fbe6ea;position:relative;overflow:hidden}
+.uni div::before{content:"0" counter(u);display:block;font-size:12px;font-weight:800;color:var(--gold);margin-bottom:8px}
+.uni div::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(200,16,46,.6),transparent 70%)}
+.uni b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em;color:#fff;margin-bottom:6px;position:relative}
+.uni p{margin:0;font-size:14px;color:#f1c9d2;position:relative}
+.final{text-align:center;margin-top:28px;padding:24px;border-radius:24px;background:linear-gradient(140deg,var(--red),var(--red2) 55%,#3a0714);color:#fff;font-weight:700;font-size:19px;line-height:1.4;letter-spacing:-.01em;box-shadow:0 20px 40px -18px rgba(200,16,46,.8)}
+#s5 .kicker{display:flex;width:max-content;margin-inline:auto}
+.foot{text-align:center;color:var(--rose);font-size:13px;margin-top:16px;opacity:.85}
+
+/* Mère Noël */
+.mascot{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:-6px 0 10px}
+.mascot svg{width:110px;height:auto;flex:none;overflow:visible}
+#s1 .mascot svg{width:150px}
+.bubble{background:var(--ink);color:#fff;border-radius:20px 20px 20px 6px;padding:9px 15px;font-weight:700;font-size:15px;margin-bottom:70px;max-width:180px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+#s1 .bubble{margin-bottom:110px}
+@media(max-width:600px){.uni{grid-template-columns:minmax(0,1fr)}.mascot svg{width:92px}#s1 .mascot svg{width:124px}.bubble{font-size:14px;margin-bottom:56px}#s1 .bubble{margin-bottom:84px}}
+@media(max-width:380px){.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:0;flex-direction:row;align-items:center}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<main class="card" aria-live="polite">
+
+ <section class="screen on" id="s1">
+  <div class="mascot" data-say="Ho ho ho, babe !"></div>
+  <h1>Secret <em>Santa</em></h1>
+  <p class="lead">Trois questions, deux petits secrets… puis le tirage au sort te révélera qui tu vas gâter cette année.</p>
+  <div class="budget"><span>Budget maximum : 30 €</span></div>
+  <label class="lbl" for="prenom">Ton prénom</label>
+  <input type="text" id="prenom" maxlength="40" autocomplete="given-name" placeholder="Ex. : Mélanie">
+  <div class="err" id="e1"></div>
+  <div class="row center"><button class="btn" id="go1">Je participe 🎁</button></div>
+  <details id="have">
+   <summary>Tu as déjà répondu sur un autre téléphone ?</summary>
+   <label class="lbl" for="codeIn" style="text-align:left">Ton code perso</label>
+   <input type="text" id="codeIn" maxlength="9" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off">
+   <div class="err" id="eC"></div>
+   <div class="row center" style="margin-top:12px"><button class="btn ghost small" id="useCode">Retrouver mes réponses</button></div>
+  </details>
+ </section>
+
+ <section class="screen" id="s2">
+  <div class="mascot" data-say="Hmm… sois honnête !"></div>
+  <div class="kicker">What's your vibe? 💋</div>
+  <div class="prog" aria-hidden="true" id="prog"><i></i><i></i><i></i></div>
+  <div class="step" id="stepTxt"></div>
+  <p class="q" id="qTxt"></p>
+  <div class="opts" role="radiogroup" id="opts"></div>
+  <label class="lbl" for="free" id="freeLbl"></label>
+  <textarea id="free" placeholder="Facultatif"></textarea>
+  <div class="count" id="cnt">0/20</div>
+  <div class="err" id="e2"></div>
+  <div class="row"><button class="btn ghost" id="back2">Retour</button><button class="btn" id="next2">Suivant</button></div>
+ </section>
+
+ <section class="screen" id="s3">
+  <div class="mascot" data-say="Chut… 🤫"></div>
+  <div class="kicker">Two little secrets 🤫</div>
+  <h2>Deux petits <em>indices</em></h2>
+  <p style="margin:0;color:var(--soft)">Ouvre des pistes à ta Secret Santa, sans lui dicter un cadeau précis.</p>
+  <label class="lbl" for="h1">Indice 1 — Une passion, une obsession ou un univers que j'adore en ce moment…</label>
+  <textarea id="h1" maxlength="300"></textarea>
+  <label class="lbl" for="h2">Indice 2 — Un petit détail sur moi qui pourrait t'inspirer…</label>
+  <textarea id="h2" maxlength="300"></textarea>
+  <p class="note">Des pistes, pas une liste de courses : garde un peu de mystère !</p>
+  <div class="err" id="e3"></div>
+  <div class="row"><button class="btn ghost" id="back3">Retour</button><button class="btn" id="send3">Envoyer mes réponses</button></div>
+ </section>
+
+ <section class="screen" id="s4">
+  <div class="mascot" data-say="On attend les autres…"></div>
+  <div id="waitBody"></div>
+ </section>
+
+ <section class="screen" id="s5">
+  <div class="mascot" data-say="À toi de jouer !"></div>
+  <div class="kicker" style="text-align:center">Her secret profile 🎁</div>
+  <p class="lead" style="margin-bottom:4px">Tu es la Secret Santa de…</p>
+  <h2 class="prof-name" id="pName"></h2>
+  <div class="budget" style="margin-top:10px"><span>Budget maximum : 30 €</span></div>
+  <h3>Son portrait</h3>
+  <p id="pPortrait" style="margin:0"></p>
+  <h3>Ses réponses</h3>
+  <div id="pAnswers"></div>
+  <h3>Ses deux petits secrets 🤫</h3>
+  <div id="pHints"></div>
+  <h3>Quatre univers d'inspiration</h3>
+  <div class="uni" id="pUni"></div>
+  <p class="note">Ces univers sont des directions, pas des listes de cadeaux. Le portrait et les univers sont tirés uniquement de ses choix ; ses mots à elle sont reproduits tels quels.</p>
+  <div class="final">« Tu as les indices, tu connais sa vibe… Maintenant, à toi de créer la surprise. Don't disappoint her, babe! XOXO 💋 »</div>
+ </section>
+
+</main>
+<p class="foot" id="foot"></p>
+</div>
+
+<!-- Mère Noël : silhouette chic, une pose par écran -->
+<template id="mnTpl">
+<svg viewBox="0 0 200 300" role="img" aria-label="Mère Noël en crop top et mini-jupe rouges">
+ <defs>
+  <linearGradient id="mnRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3223f"/><stop offset="1" stop-color="#a50c25"/></linearGradient>
+  <linearGradient id="mnGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d58a"/><stop offset="1" stop-color="#b8862f"/></linearGradient>
+ </defs>
+ <ellipse cx="100" cy="292" rx="40" ry="5" fill="#3a0714" opacity=".15"/>
+ <g class="mnBody" transform="translate(20,0)">
+  <path d="M64 48Q62 24 80 28Q98 24 96 48Q100 72 106 88Q92 84 91 64L69 64Q68 84 54 88Q60 72 64 48Z" fill="#2a1210"/>
+  <rect x="76" y="64" width="8" height="18" rx="3" fill="#b8754f"/>
+  <path d="M68 178L77 178L75 238L70 238Z" fill="#b8754f"/>
+  <path d="M83 178L92 178L90 238L85 238Z" fill="#b8754f"/>
+  <path d="M68.5 234L75.5 234L75 278L79 288L63 288L66 278Z" fill="#1d0c10"/>
+  <path d="M84.5 234L90.5 234L90 278L95 288L80 288L83 278Z" fill="#1d0c10"/>
+  <path d="M60 116L100 116L97 133L63 133Z" fill="#b8754f"/>
+  <path d="M57 84Q80 93 103 84L101 116Q80 121 59 116Z" fill="url(#mnRed)"/>
+  <path d="M54 84Q80 94 106 84" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M59 116Q80 122 101 116" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M63 135L97 135L111 176Q80 183 49 176Z" fill="url(#mnRed)"/>
+  <path d="M49 176Q80 184 111 176" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <rect x="62" y="130" width="36" height="6" rx="2" fill="#1d0c10"/>
+  <rect x="76.5" y="129" width="7" height="8" rx="1.5" fill="none" stroke="#d8a648" stroke-width="1.8"/>
+  <ellipse cx="80" cy="51" rx="13" ry="16" fill="#b8754f"/>
+  <path d="M66 46Q68 34 80 33Q92 34 94 44Q86 38 80 40Q72 38 66 46Z" fill="#2a1210"/>
+  <path class="eyeL" d="M72 52q3 2 6 0" stroke="#2a1210" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <path class="eyeR" d="M83 52q3 2 6 0" stroke="#2a1210" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <circle cx="72" cy="57" r="2.6" fill="#e8798b" opacity=".55"/><circle cx="89" cy="57" r="2.6" fill="#e8798b" opacity=".55"/>
+  <path d="M76.5 60.5Q80 63.5 83.5 60.5Q80 61.8 76.5 60.5Z" fill="#b0102a" stroke="#b0102a" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="67" cy="59" r="1.8" fill="#d8a648"/><circle cx="93" cy="59" r="1.8" fill="#d8a648"/>
+  <path d="M66 40Q70 14 116 19Q101 26 96 39Z" fill="url(#mnRed)"/>
+  <path d="M63 41Q80 33 98 39" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle class="pom" cx="117" cy="20" r="5.5" fill="#fff"/>
+  <g class="armL" transform="translate(56,88)"><g class="ua">
+   <path d="M-4.5 0L4.5 0L3.6 38L-3.6 38Z" fill="#b8754f"/>
+   <rect x="-6" y="-3" width="12" height="10" rx="4" fill="url(#mnRed)"/><path d="M-6 7H6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+   <g class="fa"><path d="M-3.6 0L3.6 0L2.8 34L-2.8 34Z" fill="#b8754f"/><circle cy="36" r="3.8" fill="#b8754f"/></g>
+  </g></g>
+  <g class="armR" transform="translate(104,88)"><g class="ua">
+   <path d="M-4.5 0L4.5 0L3.6 38L-3.6 38Z" fill="#b8754f"/>
+   <rect x="-6" y="-3" width="12" height="10" rx="4" fill="url(#mnRed)"/><path d="M-6 7H6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+   <g class="fa"><path d="M-3.6 0L3.6 0L2.8 34L-2.8 34Z" fill="#b8754f"/><circle cy="36" r="3.8" fill="#b8754f"/>
+    <g class="gift"><rect x="-11" y="-11" width="22" height="18" rx="2.5" fill="url(#mnGold)"/><rect x="-2" y="-11" width="4" height="18" fill="#c8102e"/><path d="M0 -11q-8 -9 -10 -2q2 3 10 2q8 1 10 -2q-2 -7 -10 2z" fill="#c8102e"/></g>
+   </g>
+  </g></g>
+ </g>
+</svg>
+</template>
+
+<script>
+{
+const QS=[
+ {q:"Quelle est la vibe qui te ressemble le plus ?",free:"Et si tu nous en disais un peu plus sur toi ?",o:[
+  ["💋","Glamour","J'aime prendre soin de moi et cultiver mon style."],
+  ["🌙","Soft Life","J'aime le confort, la douceur et les petits plaisirs."],
+  ["🔥","Free Spirit","J'aime découvrir, expérimenter et sortir de ma routine."],
+  ["✨","Original Soul","J'aime ce qui est unique, créatif et différent."]]},
+ {q:"Qu'est-ce qui t'attire naturellement ?",free:"Qu'est-ce qui te fait particulièrement vibrer dans cet univers ?",o:[
+  ["🪞","","L'esthétique, l'élégance et les belles choses."],
+  ["🌿","","Le bien-être, les sensations et la détente."],
+  ["🌍","","Les découvertes, les expériences et les nouvelles cultures."],
+  ["🎨","","La créativité, les détails et les objets qui racontent une histoire."]]},
+ {q:"Quel type d'attention te touche le plus ?",free:"Un petit détail qui pourrait aider ta Secret Santa à mieux te comprendre ?",o:[
+  ["💎","","Celle qui me fait me sentir spéciale."],
+  ["💌","","Celle qui montre qu'on me connaît vraiment."],
+  ["🎉","","Celle qui me surprend et me fait sourire."],
+  ["🤍","","Celle qui embellit mon quotidien."]]}
+];
+const QP=["Quelle est la vibe qui lui ressemble le plus ?","Qu'est-ce qui l'attire naturellement ?","Quel type d'attention la touche le plus ?"];
+const P1=["elle aime prendre soin d'elle et cultiver son style","elle aime le confort, la douceur et les petits plaisirs","elle aime découvrir, expérimenter et sortir de sa routine","elle aime ce qui est unique, créatif et différent"];
+const P2=["l'esthétique, l'élégance et les belles choses","le bien-être, les sensations et la détente","les découvertes, les expériences et les nouvelles cultures","la créativité, les détails et les objets qui racontent une histoire"];
+const P3=["celle qui la fait se sentir spéciale","celle qui montre qu'on la connaît vraiment","celle qui la surprend et la fait sourire","celle qui embellit son quotidien"];
+const U1=[["Rituel beauté & style","L'univers du soin de soi et de l'allure : ce qui l'aide à prendre soin d'elle et à affirmer son style."],
+ ["Cocon & douceur","Le confort, les textures douces et les petits plaisirs à savourer sans se presser."],
+ ["Escapade & expérience","Un moment à vivre plutôt qu'un objet à poser : découvrir, tester, sortir de la routine."],
+ ["Pièce unique & créative","Ce qui ne se trouve pas partout : singulier, fait avec soin, avec une vraie personnalité."]];
+const U2=[["Belles choses & élégance","L'esthétique avant tout : une belle matière, un joli détail, quelque chose de raffiné."],
+ ["Sensations & détente","Ce qui se ressent : le toucher, les odeurs, une vraie pause pour le corps et l'esprit."],
+ ["Ailleurs & cultures","Les voyages, les saveurs et les cultures d'ailleurs, même sans quitter la ville."],
+ ["Objets qui racontent","Le détail qui a une histoire : artisanal, chiné, personnalisé ou chargé de sens."]];
+const U3=[["L'effet « rien que pour toi »","Tout miser sur l'attention exclusive : un geste qui la met au centre, une présentation soignée."],
+ ["Le clin d'œil complice","Partir de ses indices et de ses mots pour lui prouver qu'on l'a vraiment écoutée."],
+ ["La surprise qui fait sourire","Jouer l'inattendu, l'humour ou un détail décalé qui déclenche le sourire."],
+ ["Le petit luxe du quotidien","Quelque chose qu'elle retrouvera souvent et qui rend ses journées un peu plus belles."]];
+const V=["Glamour","Soft Life","Free Spirit","Original Soul"];
+const D=["l'esthétique","le bien-être","les découvertes","la créativité"];
+const MAXW=20;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const words=s=>s.trim().split(/\s+/).filter(Boolean).length;
+const cur=()=>document.querySelector(".screen.on").id;
+
+/* ---------- Code perso (pas de compte : un code mémorisé sur le téléphone) ---------- */
+const ALPH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function newCode(){const r=new Uint32Array(8);crypto.getRandomValues(r);const c=[...r].map(x=>ALPH[x%ALPH.length]).join("");return c.slice(0,4)+"-"+c.slice(4)}
+let code=null;try{code=localStorage.getItem("ss-code")}catch(e){}
+function saveCode(c){code=c;try{localStorage.setItem("ss-code",c)}catch(e){}}
+
+let S=null,st={prenom:"",a:[-1,-1,-1],n:["","",""],h:["",""]},qi=0,poll=null;
+
+async function api(path,body){
+ const r=await fetch("/api/"+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
+ const d=await r.json().catch(()=>({error:"Réponse illisible du serveur."}));
+ if(!r.ok)throw new Error(d.error||"Erreur");
+ return d;
+}
+async function load(){S=await api("state"+(code?"?code="+encodeURIComponent(code):""));return S}
+
+function show(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+ placeMascot();window.scrollTo({top:0,behavior:"smooth"});
+ clearInterval(poll);poll=null;
+ if(id==="s4"&&!(S&&S.drawn))poll=setInterval(async()=>{try{await load();if(cur()==="s4")renderWait()}catch(e){}},15000);
+}
+
+/* ÉCRAN 1 */
+$("go1").addEventListener("click",()=>{
+ const v=$("prenom").value.trim();
+ if(!v){$("e1").textContent="Indique ton prénom pour commencer.";return}
+ if(S&&S.drawn){$("e1").textContent="Le tirage a déjà eu lieu : les inscriptions sont closes.";return}
+ if(S&&!S.me&&S.count>=S.target){$("e1").textContent="Les "+S.target+" places sont déjà prises. Si tu as déjà répondu, utilise ton code perso ci-dessous.";return}
+ $("e1").textContent="";st.prenom=v;qi=0;renderQ();show("s2");
+});
+$("useCode").addEventListener("click",async()=>{
+ const c=$("codeIn").value.trim().toUpperCase().replace(/\s/g,"");
+ if(!/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(c)){$("eC").textContent="Le code ressemble à ABCD-EF23.";return}
+ try{const old=code;code=c;await load();
+  if(!S.me){code=old;$("eC").textContent="Aucune réponse ne correspond à ce code.";return}
+  saveCode(c);fill();$("eC").textContent="";show("s4");renderWait();
+ }catch(e){$("eC").textContent=e.message}
+});
+
+/* ÉCRAN 2 */
+function renderQ(){
+ const Q=QS[qi];
+ [...$("prog").children].forEach((x,i)=>x.classList.toggle("on",i<=qi));
+ $("stepTxt").textContent="Question "+(qi+1)+" sur 3";
+ $("qTxt").textContent=Q.q;
+ $("opts").innerHTML=Q.o.map((o,i)=>`<button type="button" class="opt" role="radio" aria-checked="${st.a[qi]===i}" data-i="${i}"><span class="e">${o[0]}</span><span>${o[1]?`<b>${o[1]}</b><small>${o[2]}</small>`:`<b style="font-weight:500">${o[2]}</b>`}</span></button>`).join("");
+ $("freeLbl").textContent=Q.free+" (facultatif)";
+ $("free").value=st.n[qi];updCount();
+ $("e2").textContent="";
+ $("next2").textContent=qi<2?"Suivant":"Continuer";
+}
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;st.a[qi]=+b.dataset.i;
+ $("opts").querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-checked",x===b));$("e2").textContent=""});
+$("opts").addEventListener("keydown",e=>{if(!["ArrowDown","ArrowUp","ArrowRight","ArrowLeft"].includes(e.key))return;e.preventDefault();
+ const bs=[...$("opts").querySelectorAll(".opt")];let i=bs.indexOf(document.activeElement);i=(i+(e.key==="ArrowDown"||e.key==="ArrowRight"?1:3))%4;bs[i].focus();bs[i].click()});
+function limit(el){if(words(el.value)>MAXW){const m=el.value.match(new RegExp("^\\s*(?:\\S+\\s+){"+(MAXW-1)+"}\\S+"));if(m)el.value=m[0]}}
+function updCount(){const n=words($("free").value);$("cnt").textContent=n+"/"+MAXW;$("cnt").classList.toggle("full",n>=MAXW)}
+$("free").addEventListener("input",()=>{limit($("free"));st.n[qi]=$("free").value;updCount()});
+$("next2").addEventListener("click",()=>{
+ if(st.a[qi]<0){$("e2").textContent="Choisis une réponse avant de continuer.";return}
+ st.n[qi]=$("free").value.trim();
+ if(qi<2){qi++;renderQ();window.scrollTo({top:0,behavior:"smooth"})}else{$("h1").value=st.h[0];$("h2").value=st.h[1];show("s3")}
+});
+$("back2").addEventListener("click",()=>{if(qi>0){qi--;renderQ()}else show("s1")});
+
+/* ÉCRAN 3 */
+$("back3").addEventListener("click",()=>{qi=2;renderQ();show("s2")});
+$("send3").addEventListener("click",async()=>{
+ const h1=$("h1").value.trim(),h2=$("h2").value.trim();
+ if(!h1||!h2){$("e3").textContent="Les deux indices sont nécessaires pour inspirer ta Secret Santa.";return}
+ st.h=[h1,h2];$("send3").disabled=true;$("e3").textContent="Envoi…";
+ const c=code||newCode();
+ try{S=await api("register",{code:c,prenom:st.prenom,a:st.a,n:st.n,h:st.h});saveCode(c);$("e3").textContent="";show("s4");renderWait()}
+ catch(e){$("e3").textContent=e.message}
+ $("send3").disabled=false;
+});
+
+/* ÉCRAN 4 */
+function renderWait(){
+ const w=$("waitBody");
+ bubble.textContent=S.drawn?"C'est le grand jour !":"On attend les autres…";
+ const codeBox=code&&S.me?`<p class="lead" style="margin:22px auto 0;font-size:14px">Ton code perso, pour revenir depuis un autre téléphone :</p><span class="code">${esc(code)}</span>`:"";
+ if(S.drawn){
+  w.innerHTML=`<h2 style="text-align:center">Le tirage est <em>fait</em> 🎄</h2>`+(S.recipient?`<p class="lead">Ta mission t'attend. Garde le secret…</p><div class="row center"><button class="btn" id="reveal">Découvrir qui je gâte 🎁</button></div>`:`<p class="lead">Le tirage a eu lieu, mais ce téléphone ne retrouve pas tes réponses. Utilise ton code perso depuis l'accueil.</p>`)+codeBox;
+  const r=$("reveal");if(r)r.addEventListener("click",renderProfile);return;
+ }
+ const n=S.count;
+ w.innerHTML=`<h2 style="text-align:center">Ta vibe est <em>enregistrée</em> ✨</h2>
+  <p class="lead">Le tirage se lancera tout seul dès que les ${S.target} participantes auront répondu. Reviens sur ce lien plus tard !</p>
+  <div class="big">${n} / ${S.target}</div>
+  <p class="lead" style="margin-top:6px">inscrite${n>1?"s":""}</p>
+  <div class="chips">${S.names.map(p=>`<span>${esc(p)}</span>`).join("")}</div>
+  <div class="row center"><button class="btn ghost small" id="edit">Modifier mes réponses</button></div>${codeBox}`;
+ $("edit").addEventListener("click",()=>{$("prenom").value=st.prenom;show("s1")});
+}
+
+/* ÉCRAN 5 */
+function renderProfile(){
+ const r=S.recipient;if(!r)return;
+ const a=r.a||[],n=r.n||[],h=r.h||[];
+ $("pName").textContent=r.prenom;
+ $("pPortrait").textContent=`${r.prenom} se reconnaît dans la vibe ${V[a[0]]} : ${P1[a[0]]}. Ce qui l'attire naturellement, c'est ${P2[a[1]]}. Et l'attention qui la touche le plus, c'est ${P3[a[2]]}.`;
+ $("pAnswers").innerHTML=QS.map((Q,k)=>`<div class="block"><p class="q">${QP[k]}</p>
+  <div class="mini">${Q.o.map((o,i)=>`<div class="${a[k]===i?"sel":""}">${o[0]} ${o[1]?o[1]+" — ":""}${o[2]}</div>`).join("")}</div>
+  ${n[k]?`<p class="quote">« ${esc(n[k])} »</p>`:`<p class="quote empty">Pas de précision ajoutée.</p>`}</div>`).join("");
+ $("pHints").innerHTML=`<div class="block"><p class="q">Une passion, une obsession ou un univers qu'elle adore en ce moment…</p><p class="quote">« ${esc(h[0])} »</p></div>
+  <div class="block"><p class="q">Un petit détail sur elle qui pourrait t'inspirer…</p><p class="quote">« ${esc(h[1])} »</p></div>`;
+ const u=[U1[a[0]],U2[a[1]],U3[a[2]],[`${V[a[0]]} × ${D[a[1]]}`,`Le point de rencontre entre sa vibe ${V[a[0]]} et son attirance pour ${D[a[1]]} : une piste à la croisée des deux.`]];
+ $("pUni").innerHTML=u.map(x=>`<div><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`).join("");
+ show("s5");
+}
+
+function fill(){if(!S||!S.me)return;st={prenom:S.me.prenom,a:S.me.a.slice(),n:S.me.n.slice(),h:S.me.h.slice()};$("prenom").value=st.prenom}
+
+/* ---------- Mère Noël animée ---------- */
+const mn=$("mnTpl").content.firstElementChild.cloneNode(true);
+const bubble=document.createElement("div");bubble.className="bubble";
+const q=s=>mn.querySelector(s);
+const parts={uaL:q(".armL .ua"),faL:q(".armL .fa"),uaR:q(".armR .ua"),faR:q(".armR .fa"),gift:q(".gift"),body:q(".mnBody"),pom:q(".pom"),eyeR:q(".eyeR")};
+// angles en degrés : [haut du bras, avant-bras] ; 0 = bras le long du corps
+const POSES={
+ s1:{L:[35,-80],R:[-140,-20],wave:1},          // fait coucou
+ s2:{L:[35,-80],R:[-40,-110],tap:1},           // doigt levé, réfléchit
+ s3:{L:[35,-80],R:[56,136]},                   // chut, doigt sur la bouche
+ s4:{L:[35,-80],R:[-35,80],bounce:1},          // mains sur les hanches
+ s5:{L:[35,-80],R:[-30,-60],gift:1,wink:1}     // tend le cadeau
+};
+function placeMascot(){
+ const slot=document.querySelector(".screen.on .mascot");if(!slot)return;
+ bubble.textContent=slot.dataset.say||"";
+ slot.append(bubble,mn);
+ if(cur()==="s4"&&S)bubble.textContent=S.drawn?"C'est le grand jour !":"On attend les autres…";
+ const p=POSES[cur()];
+ parts.gift.style.display=p.gift?"":"none";
+ parts.eyeR.setAttribute("d",p.wink?"M83 53q3 -2.5 6 0":"M83 52q3 2 6 0");
+}
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function frame(ms){
+ const t=still?0:ms/1000,p=POSES[cur()]||POSES.s1;
+ let uR=p.R[0],fR=p.R[1];
+ if(p.wave)fR+=Math.sin(t*6)*22;
+ if(p.tap)fR+=Math.sin(t*4)*8;
+ if(p.gift)uR+=Math.sin(t*2)*4;
+ parts.uaL.setAttribute("transform",`rotate(${p.L[0]})`);
+ parts.faL.setAttribute("transform",`translate(0,38) rotate(${p.L[1]})`);
+ parts.uaR.setAttribute("transform",`rotate(${uR})`);
+ parts.faR.setAttribute("transform",`translate(0,38) rotate(${fR})`);
+ parts.gift.setAttribute("transform",`translate(0,40) rotate(${-(uR+fR)})`);
+ const sway=Math.sin(t*1.6)*2,dy=p.bounce?-Math.abs(Math.sin(t*3))*3:0;
+ parts.body.setAttribute("transform",`translate(20,${dy}) rotate(${sway} 80 288)`);
+ parts.pom.setAttribute("cy",20+Math.sin(t*3.2)*1.8);
+ if(!still)requestAnimationFrame(frame);
+}
+placeMascot();requestAnimationFrame(frame);
+
+/* ---------- Démarrage ---------- */
+(async()=>{
+ $("foot").textContent="Chargement…";
+ try{
+  await load();$("foot").textContent="";
+  if(S.me){fill();show("s4");renderWait()}
+  else if(code&&!S.me){/* code inconnu : on repart de zéro */}
+ }catch(e){$("foot").textContent="Le serveur ne répond pas pour l'instant. Réessaie dans un moment."}
+})();
+}
+</script>
+</body>
+</html>
