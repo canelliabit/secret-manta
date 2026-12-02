@@ -37,6 +37,8 @@ label.lbl{display:block;font-weight:700;font-size:15px;margin:18px 0 8px}
 input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid transparent;border-radius:16px;padding:14px 16px;outline:none;box-shadow:0 0 0 1px var(--line);transition:box-shadow .2s,border-color .2s}
 input[type=text]:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(200,16,46,.12)}
 textarea{min-height:92px;resize:vertical}
+textarea::placeholder,input::placeholder{color:#b08891}
+.ex{margin:-2px 0 8px;font-size:13px;line-height:1.45;color:var(--soft);font-style:italic}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .count{display:flex;justify-content:flex-end;font-size:12px;font-weight:700;color:var(--soft);margin-top:6px}
 .count.full{color:var(--red)}
@@ -146,9 +148,11 @@ summary::after{content:"→";margin-left:6px;color:var(--red)}
   <h2>Deux petits <em>indices</em></h2>
   <p style="margin:0;color:var(--soft)">Ouvre des pistes à ta Secret Santa, sans lui dicter un cadeau précis.</p>
   <label class="lbl" for="h1">Indice 1 — Une passion, une obsession ou un univers que j'adore en ce moment…</label>
-  <textarea id="h1" maxlength="300"></textarea>
+  <p class="ex">Par exemple&nbsp;: «&nbsp;En ce moment, je suis à fond dans le Pilates&nbsp;», «&nbsp;Je regarde tous les dramas coréens&nbsp;» ou «&nbsp;Je me suis mise à la céramique&nbsp;».</p>
+  <textarea id="h1" maxlength="300" placeholder="Ex. : en ce moment, je suis à fond dans…"></textarea>
   <label class="lbl" for="h2">Indice 2 — Un petit détail sur moi qui pourrait t'inspirer…</label>
-  <textarea id="h2" maxlength="300"></textarea>
+  <p class="ex">Par exemple&nbsp;: «&nbsp;J'ai toujours froid aux mains&nbsp;», «&nbsp;Je note tout dans un carnet&nbsp;» ou «&nbsp;Je bois mon café dans la même tasse depuis des années&nbsp;».</p>
+  <textarea id="h2" maxlength="300" placeholder="Ex. : je suis la fille qui…"></textarea>
   <p class="note">Des pistes, pas une liste de courses : garde un peu de mystère !</p>
   <div class="err" id="e3"></div>
   <div class="row"><button class="btn ghost" id="back3">Retour</button><button class="btn" id="send3">Envoyer mes réponses</button></div>
