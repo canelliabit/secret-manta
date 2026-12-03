@@ -360,7 +360,7 @@ $("send3").addEventListener("click",async()=>{
 function renderWait(){
  const w=$("waitBody");
  bubble.textContent=S.drawn?"C'est le grand jour !":"On attend les autres…";
- const codeBox=code&&S.me?`<p class="lead" style="margin:22px auto 0;font-size:14px">Ton code perso, pour revenir depuis un autre téléphone :</p><span class="code">${esc(code)}</span>`:"";
+ const codeBox=code&&S.me?`<p class="lead" style="margin:22px auto 0;font-size:14px">Ton code perso, pour revenir depuis un autre téléphone :</p><span class="code">${esc(code)}</span><p class="lead" style="margin:10px auto 0;font-size:13px">📸 Fais une capture d'écran de ce code. En navigation privée, il sera effacé à la fermeture.</p>`:"";
  if(S.drawn){
   w.innerHTML=`<h2 style="text-align:center">Le tirage est <em>fait</em> 🎄</h2>`+(S.recipient?`<p class="lead">Ta mission t'attend. Garde le secret…</p><div class="row center"><button class="btn" id="reveal">Découvrir qui je gâte 🎁</button></div>`:`<p class="lead">Le tirage a eu lieu, mais ce téléphone ne retrouve pas tes réponses. Utilise ton code perso depuis l'accueil.</p>`)+codeBox;
   const r=$("reveal");if(r)r.addEventListener("click",renderProfile);return;

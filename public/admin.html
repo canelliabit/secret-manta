@@ -6,13 +6,16 @@
 <meta name="robots" content="noindex">
 <title>Secret Santa – Organisatrice</title>
 <style>
-body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#3a0714;color:#2a0a12}
-.c{max-width:480px;margin:40px auto;background:#fff7f8;border-radius:22px;padding:28px}
-h1{font:italic 700 30px Georgia,serif;color:#c8102e;margin:0 0 8px}
-input{width:100%;font-size:16px;padding:12px;border:1.5px solid #efd3d9;border-radius:12px;box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#2b0510;color:#22070e}
+.c{max-width:480px;margin:40px auto;background:#fff8f9;border-radius:28px;padding:28px}
+h1{font-weight:800;letter-spacing:-.03em;font-size:30px;color:#c8102e;margin:0 0 8px}
+input{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid #efd3d9;border-radius:14px;box-sizing:border-box}
 button{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#c8102e;color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin:12px 8px 0 0}
-button.g{background:transparent;color:#c8102e;border:1.5px solid #f6c1cc}
-#out{margin-top:16px}.err{color:#c8102e;font-weight:700}
+button.g{background:#fff;color:#c8102e;box-shadow:0 0 0 1.5px #f6c1cc}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f3dde2}
+.who button{margin:0;min-height:40px;font-size:13px}
+.code{display:block;text-align:center;font-weight:800;font-size:24px;letter-spacing:.12em;color:#f3d58a;background:#22070e;border-radius:14px;padding:12px;margin:12px 0 6px}
+#out{margin-top:16px}.err{color:#c8102e;font-weight:700}.small{font-size:14px;color:#7a4250}
 </style>
 </head>
 <body>
@@ -32,13 +35,27 @@ button.g{background:transparent;color:#c8102e;border:1.5px solid #f6c1cc}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let armed="";
+async function call(body){
+ const r=await fetch("/api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:$("k").value,...body})});
+ const d=await r.json();if(!r.ok)throw new Error(d.error);return d;
+}
 async function go(action){
  try{
-  const r=await fetch("/api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:$("k").value,action})});
-  const d=await r.json();if(!r.ok)throw new Error(d.error);
-  $("out").innerHTML=`<p><b>${d.names.length} / ${d.target}</b> inscrites : ${d.names.map(esc).join(", ")||"aucune"}</p><p>Tirage : <b>${d.drawn?"effectué":"pas encore"}</b></p>`;
+  const d=await call({action});
+  $("out").innerHTML=`<p><b>${d.names.length} / ${d.target}</b> inscrite${d.names.length>1?"s":""} · Tirage : <b>${d.drawn?"effectué":"pas encore"}</b></p>`+
+   d.names.map(n=>`<div class="who"><span>${esc(n)}</span><button class="g" data-n="${esc(n)}">Nouveau code</button></div>`).join("")+
+   `<p class="small">« Nouveau code » sert à une participante qui a perdu le sien : ses réponses et son tirage sont conservés, et l'ancien code ne marche plus.</p><div id="res"></div>`;
  }catch(e){$("out").innerHTML=`<p class="err">${esc(e.message)}</p>`}
 }
+$("out").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-n]");if(!b)return;
+ if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Confirmer ?";return}
+ b.disabled=true;
+ try{const d=await call({action:"new-code",name:b.dataset.n});
+  $("res").innerHTML=`<p>Nouveau code pour <b>${esc(d.prenom)}</b> :</p><span class="code">${esc(d.code)}</span><p class="small">Envoie-le-lui. Sur le site, elle clique sur « Tu as déjà répondu sur un autre téléphone ? » et le saisit. Conseille-lui d'éviter la navigation privée.</p>`;
+  b.textContent="Code envoyé ✓";
+ }catch(err){$("res").innerHTML=`<p class="err">${esc(err.message)}</p>`;b.disabled=false;b.dataset.armed="";b.textContent="Nouveau code"}
+});
 $("see").onclick=()=>go("");
 function confirmThen(btn,action,label){btn.onclick=()=>{if(armed!==action){armed=action;btn.textContent=label;return}armed="";go(action)}}
 confirmThen($("rd"),"reset-draw","Confirmer : annuler le tirage ?");
