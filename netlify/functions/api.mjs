@@ -3,6 +3,7 @@ import { getStore } from "@netlify/blobs";
 // Nombre de participantes : 5 par défaut, modifiable avec la variable d'environnement PARTICIPANTS.
 const TARGET = Math.max(2, parseInt(process.env.PARTICIPANTS || "5", 10) || 5);
 const CODE_RE = /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
+const ALPH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 const store = () => getStore({ name: "secret-santa", consistency: "strong" });
 const json = (o, status = 200) =>
@@ -110,6 +111,32 @@ export default async (req) => {
       const body = await req.json().catch(() => ({}));
       const admin = process.env.ADMIN_CODE;
       if (!admin || String(body.key || "") !== admin) return json({ error: "Code organisatrice incorrect ou non configuré." }, 403);
+      if (body.action === "new-code") {
+        // Donne un nouveau code à une participante qui a perdu le sien (réponses et tirage conservés).
+        const all = await loadAll(s);
+        const name = String(body.name || "").trim().toLowerCase();
+        const matches = all.filter((p) => p.prenom.trim().toLowerCase() === name);
+        if (matches.length !== 1) return json({ error: matches.length ? "Plusieurs inscrites portent ce prénom." : "Prénom introuvable." }, 400);
+        const old = matches[0];
+        let code, newId;
+        do {
+          const r = new Uint32Array(8);
+          crypto.getRandomValues(r);
+          const c = [...r].map((x) => ALPH[x % ALPH.length]).join("");
+          code = c.slice(0, 4) + "-" + c.slice(4);
+          newId = await hash(code);
+        } while (all.some((p) => p.id === newId));
+        const { id: _drop, ...data } = old;
+        await s.setJSON("p-" + newId, data);
+        const draw = await s.get("draw", { type: "json" });
+        if (draw && draw.pairs) {
+          const pairs = {};
+          for (const [g, r] of Object.entries(draw.pairs)) pairs[g === old.id ? newId : g] = r === old.id ? newId : r;
+          await s.setJSON("draw", { ...draw, pairs });
+        }
+        await s.delete("p-" + old.id);
+        return json({ code, prenom: old.prenom });
+      }
       if (body.action === "reset-draw") await s.delete("draw");
       if (body.action === "reset-all") {
         await s.delete("draw");
